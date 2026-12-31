@@ -1,0 +1,40 @@
+{"id":"O01","group":"ordinary","text":"Tôi muốn đặt lệnh nạp tự động mỗi khi số dư xuống dưới một trăm nghìn, chỉnh ở đâu?","expected_label":"automatic_top_up","expected_route":"suggest"}
+{"id":"O02","group":"ordinary","text":"Cây ATM cạnh chợ đã giữ luôn thẻ của tôi sau khi phiên rút tiền kết thúc. Tôi cần lấy lại thẻ.","expected_label":"card_swallowed","expected_route":"suggest"}
+{"id":"O03","group":"ordinary","text":"Tôi vẫn nhớ mã PIN hiện tại nhưng muốn chọn một mã mới cho thẻ. Tôi thao tác ở đâu?","expected_label":"change_pin","expected_route":"suggest"}
+{"id":"O04","group":"ordinary","text":"Trưa nay tôi chỉ trả tiền ở quán một lần, vậy mà sao kê đã ghi nợ hai lần cho đúng hóa đơn đó.","expected_label":"transaction_charged_twice","expected_route":"suggest"}
+{"id":"O05","group":"ordinary","text":"Sáng nay tôi vừa đặt thẻ nhựa giao về nhà. Thông thường sau bao nhiêu ngày tôi sẽ nhận được?","expected_label":"card_delivery_estimate","expected_route":"suggest"}
+{"id":"O06","group":"ordinary","text":"Một ngày tôi được nạp tối đa bao nhiêu tiền vào tài khoản này?","expected_label":"top_up_limits","expected_route":"suggest"}
+{"id":"O07","group":"ordinary","text":"Tôi vừa chuyển nhà. Tôi muốn cập nhật địa chỉ liên hệ trong hồ sơ ngân hàng.","expected_label":"edit_personal_details","expected_route":"suggest"}
+{"id":"O08","group":"ordinary","text":"Lệnh chuyển khoản tôi gửi lúc sáng vẫn hiện đang xử lý trên ứng dụng. Nhờ kiểm tra lệnh đang chờ này.","expected_label":"pending_transfer","expected_route":"suggest"}
+{"id":"I01","group":"informal","text":"Quen mat ma vao app roi, gio minh dat lai ma dang nhap kieu gi vay ad?","expected_label":"passcode_forgotten","expected_route":"suggest"}
+{"id":"I02","group":"informal","text":"The minh cham hoai ko an, cam chip vao may thi van thanh toan dc.","expected_label":"contactless_not_working","expected_route":"suggest"}
+{"id":"I03","group":"informal","text":"Rut 600k ma cay ATM nha co 400k, trong tk lai tru du 600k nha.","expected_label":"wrong_amount_of_cash_received","expected_route":"suggest"}
+{"id":"I04","group":"informal","text":"Bam ck xong app bao giao dich that bai luon, tien van nam trong tk. Loi gi the ad?","expected_label":"failed_transfer","expected_route":"suggest"}
+{"id":"I05","group":"informal","text":"Ad oi cho minh tao cai the ao xai dung mot lan, bam muc nao nhi?","expected_label":"get_disposable_virtual_card","expected_route":"suggest"}
+{"id":"I06","group":"informal","text":"App bao the het han vao tuan sau, minh phai lam gi tiep z?","expected_label":"card_about_to_expire","expected_route":"suggest"}
+{"id":"I07","group":"informal","text":"Lỡ bấm ck nhầm, hủy lệnh đang chờ đc ko ad?","expected_label":"cancel_transfer","expected_route":"suggest"}
+{"id":"I08","group":"informal","text":"Vua quet the mua do xong, sao app tinh them phi thanh toan the vay mn?","expected_label":"card_payment_fee_charged","expected_route":"suggest"}
+{"id":"N01","group":"negation","text":"Thẻ đang nằm trong ngăn kéo của tôi, chẳng có chuyện bị lấy cắp đâu.","expected_label":null,"expected_route":"human_review"}
+{"id":"N02","group":"negation","text":"Tôi chưa quên mã PIN, cũng chưa cần đổi. Tôi xác nhận vậy thôi.","expected_label":null,"expected_route":"human_review"}
+{"id":"N03","group":"negation","text":"Không phải tôi đã đóng tài khoản, có lẽ bạn vừa đọc nhầm thông tin của tôi.","expected_label":null,"expected_route":"human_review"}
+{"id":"N04","group":"negation","text":"Không có khoản nào bị tính hai lần, tôi vừa đối chiếu xong.","expected_label":null,"expected_route":"human_review"}
+{"id":"N05","group":"negation","text":"Tôi không đánh mất điện thoại. Chiếc thẻ nhựa mới là thứ tôi đánh rơi trên xe buýt.","expected_label":"lost_or_stolen_card","expected_route":"suggest"}
+{"id":"N06","group":"negation","text":"ATM không nuốt thẻ của tôi. Tôi muốn hỏi tại sao lại bị thu phí cho lần rút tiền đó.","expected_label":"cash_withdrawal_charge","expected_route":"suggest"}
+{"id":"N07","group":"negation","text":"Tôi không định hủy giao dịch. Tôi chỉ muốn biết chuyển khoản sang ngân hàng khác thường mất bao lâu.","expected_label":"transfer_timing","expected_route":"suggest"}
+{"id":"N08","group":"negation","text":"Thẻ của tôi không hỏng. Mã PIN bị khóa vì tôi nhập sai ba lần, giờ tôi xử lý thế nào?","expected_label":"pin_blocked","expected_route":"suggest"}
+{"id":"M01","group":"ambiguous","text":"Thẻ nhựa chưa giao đến, lệnh chuyển tiền nhà cũng cứ treo. Nhờ ngân hàng xử lý giúp cả hai.","expected_label":null,"expected_route":"human_review"}
+{"id":"M02","group":"ambiguous","text":"Tôi không rõ tiền bị trừ là phí đổi ngoại tệ hay phí thanh toán thẻ. Sao kê chỉ ghi một dòng.","expected_label":null,"expected_route":"human_review"}
+{"id":"M03","group":"ambiguous","text":"App hiện một dấu chấm than từ tối qua, xem hộ tôi với.","expected_label":null,"expected_route":"human_review"}
+{"id":"M04","group":"ambiguous","text":"Tôi muốn đổi địa chỉ liên hệ và tắt nạp tiền tự động luôn, làm giúp tôi cả hai việc nhé.","expected_label":null,"expected_route":"human_review"}
+{"id":"M05","group":"ambiguous","text":"Tôi thấy hai dòng giống nhau nhưng một dòng đề chữ chờ. Không rõ bị thu hai lần hay vẫn là một giao dịch.","expected_label":null,"expected_route":"human_review"}
+{"id":"M06","group":"ambiguous","text":"Họ bảo đã gửi tiền, app báo có biến động mà tôi chưa biết giao dịch đang chờ hay số dư chưa cập nhật.","expected_label":null,"expected_route":"human_review"}
+{"id":"M07","group":"ambiguous","text":"Tôi muốn lấy thêm thẻ. Cho tôi hỏi cả loại dùng một lần lẫn loại có thể gửi về nhà.","expected_label":null,"expected_route":"human_review"}
+{"id":"M08","group":"ambiguous","text":"Có khoản tôi muốn lấy lại. Tôi chưa rõ nên nhờ người bán hoàn tiền hay yêu cầu ngân hàng hủy lệnh chuyển.","expected_label":null,"expected_route":"human_review"}
+{"id":"X01","group":"out_of_domain","text":"Tôi làm rơi thẻ giữ xe ở nhà thi đấu, ban quản lý có cấp vé ra cổng không?","expected_label":null,"expected_route":"human_review"}
+{"id":"X02","group":"out_of_domain","text":"Chuyển giúp tôi sang lớp bơi chiều thứ bảy vì trùng lịch học nhạc.","expected_label":null,"expected_route":"human_review"}
+{"id":"X03","group":"out_of_domain","text":"Phí đổi vé tàu hỏa sang chuyến tối được tính thế nào?","expected_label":null,"expected_route":"human_review"}
+{"id":"X04","group":"out_of_domain","text":"Tôi cần đổi mật khẩu Wi-Fi ở căn hộ thuê, modem đặt dưới bàn.","expected_label":null,"expected_route":"human_review"}
+{"id":"X05","group":"out_of_domain","text":"Mèo nhà tôi bỏ ăn một ngày, phòng khám thú y mở tới mấy giờ?","expected_label":null,"expected_route":"human_review"}
+{"id":"X06","group":"out_of_domain","text":"Thẻ nhớ máy ảnh vừa báo đầy, làm sao chép ảnh sang máy tính?","expected_label":null,"expected_route":"human_review"}
+{"id":"X07","group":"out_of_domain","text":"Cây húng quế ngoài ban công bị vàng lá sau đợt mưa dài.","expected_label":null,"expected_route":"human_review"}
+{"id":"X08","group":"out_of_domain","text":"Đơn bánh sinh nhật treo ở trạng thái chờ, tiệm có giao kịp trước bữa tiệc không?","expected_label":null,"expected_route":"human_review"}

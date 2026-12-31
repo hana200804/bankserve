@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Kiến trúc bankserve</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0}body{background:#f7f7f4}.diagram-container{width:100%;overflow-x:auto}svg{width:100%;min-width:960px;display:block}</style></head>
+<body><div class="diagram-container"><svg viewBox="0 0 960 592" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="bankserve-title bankserve-desc">
+<title id="bankserve-title">Kiến trúc bankserve</title>
+<desc id="bankserve-desc">Model được huấn luyện, xuất ONNX, lưu trong MLflow, kiểm tra khi phát hành rồi phục vụ qua FastAPI bằng ONNX Runtime hoặc Triton.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a4a4a"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#111111"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#111111"/></marker></defs>
+<rect width="100%" height="100%" fill="#f7f7f4"/>
+<rect x="16" y="24" width="928" height="144" rx="8" fill="rgba(43,43,43,0.02)" stroke="rgba(43,43,43,0.10)" stroke-width="0.8"/>
+<text x="40" y="44" fill="#5c5c5c" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.1em">TẠO MODEL VÀ PHÁT HÀNH</text>
+<rect x="16" y="248" width="928" height="320" rx="8" fill="rgba(43,43,43,0.02)" stroke="rgba(43,43,43,0.10)" stroke-width="0.8"/>
+<text x="40" y="268" fill="#5c5c5c" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.1em">PHỤC VỤ</text>
+<path d="M 224,100 H 272" fill="none" stroke="#4a4a4a" stroke-width="1.2"  marker-end="url(#arrow)"/>
+<path d="M 456,100 H 504" fill="none" stroke="#4a4a4a" stroke-width="1.2"  marker-end="url(#arrow)"/>
+<path d="M 688,100 H 736" fill="none" stroke="#4a4a4a" stroke-width="1.2"  marker-end="url(#arrow)"/>
+<path d="M 828,136 V 200 Q 828,208 820,208 H 488 Q 480,208 480,216 V 320" fill="none" stroke="#111111" stroke-width="2"  marker-end="url(#arrow-accent)"/>
+<rect x="598.5" y="184" width="111" height="16" rx="2" fill="#f7f7f4"/>
+<text x="654" y="196" fill="#5c5c5c" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ĐỔI PHIÊN BẢN</text>
+<path d="M 224,356 H 388" fill="none" stroke="#4a4a4a" stroke-width="1.2"  marker-end="url(#arrow)"/>
+<rect x="266.5" y="332" width="79" height="16" rx="2" fill="#f3f3f0"/>
+<text x="306" y="344" fill="#5c5c5c" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">HTTP/JSON</text>
+<path d="M 572,344 H 646 Q 654,344 654,336 V 332 Q 654,324 662,324 H 736" fill="none" stroke="#4a4a4a" stroke-width="1.2"  marker-end="url(#arrow)"/>
+<path d="M 572,368 H 646 Q 654,368 654,376 V 420 Q 654,428 662,428 H 736" fill="none" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="530.5" y="396" width="119" height="16" rx="2" fill="#f3f3f0"/>
+<text x="590" y="408" fill="#5c5c5c" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GRPC, TÙY CHỌN</text>
+<path d="M 480,392 V 472" fill="none" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="494.5" y="436" width="71" height="16" rx="2" fill="#f3f3f0"/>
+<text x="530" y="448" fill="#5c5c5c" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/METRICS</text>
+<rect x="40" y="64" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="40" y="64" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="132" y="90" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Huấn luyện</text>
+<text x="132" y="109" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TF-IDF + MLP nhỏ</text>
+<text x="132" y="125" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">77 ý định</text>
+<rect x="272" y="64" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="272" y="64" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="364" y="90" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Xuất ONNX</text>
+<text x="364" y="109" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FP32 và INT8</text>
+<text x="364" y="125" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">so khớp PyTorch</text>
+<rect x="504" y="64" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="504" y="64" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="596" y="90" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">MLflow</text>
+<text x="596" y="109" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gói model bất biến</text>
+<text x="596" y="125" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SHA-256 từng tệp</text>
+<rect x="736" y="64" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="736" y="64" width="184" height="72" rx="6" fill="rgba(17,17,17,0.08)" stroke="#111111" stroke-width="2"/>
+<text x="828" y="90" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Phát hành</text>
+<text x="828" y="109" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kiểm hash, chạy thử</text>
+<text x="828" y="125" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lỗi thì giữ bản cũ</text>
+<rect x="40" y="320" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="40" y="320" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="132" y="346" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Câu hỏi</text>
+<text x="132" y="365" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tiếng Việt</text>
+<text x="132" y="381" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1–1.000 ký tự</text>
+<rect x="388" y="320" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="388" y="320" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="480" y="346" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">FastAPI</text>
+<text x="480" y="365" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gợi ý hoặc</text>
+<text x="480" y="381" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chuyển nhân viên</text>
+<rect x="736" y="288" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="736" y="288" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="828" y="314" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ONNX Runtime</text>
+<text x="828" y="333" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CPU, INT8</text>
+<text x="828" y="349" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bản được chọn</text>
+<rect x="736" y="392" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="736" y="392" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="828" y="418" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Triton</text>
+<text x="828" y="437" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CPU, FP32</text>
+<text x="828" y="453" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ghép batch</text>
+<rect x="388" y="472" width="184" height="72" rx="6" fill="#f7f7f4"/>
+<rect x="388" y="472" width="184" height="72" rx="6" fill="#ffffff" stroke="#4a4a4a" stroke-width="1"/>
+<text x="480" y="498" fill="#2b2b2b" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Giám sát</text>
+<text x="480" y="517" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Prometheus</text>
+<text x="480" y="533" fill="#4a4a4a" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Grafana</text>
+</svg></div></body></html>

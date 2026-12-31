@@ -1,0 +1,27 @@
+.git
+.venv
+.github
+data
+artifacts
+private
+releases
+mlruns
+notebooks
+tests
+benchmarks
+docs
+**/__pycache__
+# Private files must not reach the image even when they sit under src/
+**/*.onnx
+**/*.onnx.data
+**/*.pt
+**/*.npz
+**/*.npy
+**/*.parquet
+**/*.jsonl
+**/vocab.json
+**/*.db
+**/*.db-*
+**/.env*
+**/*.pem
+**/*.key

@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+# Dataset, vocab, logits, weights and registry stay private (CC BY-NC-SA source data)
+/data/
+/artifacts/
+/private/
+/releases/
+mlruns/
+*.db
+*.db-*
+*.jsonl
+# written by hand for this project, holds no dataset text
+!/benchmarks/probe_vi.jsonl
+!/benchmarks/hard_cases_vi.jsonl
+vocab.json
+*.onnx
+*.onnx.data
+*.pt
+*.npz
+*.npy
+*.parquet
+.env*
+*.pem
+*.key
+.claude/settings.local.json

@@ -1,0 +1,39 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # DNS service discovery resolves whichever API profile (ort or triton) is active
+  # without leaving the inactive profile as a permanently down target.
+  - job_name: bankserve-api
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names:
+          - api-ort
+          - api-triton
+        type: A
+        port: 8088
+        refresh_interval: 10s
+    relabel_configs:
+      - source_labels: [__meta_dns_name]
+        target_label: service
+      - source_labels: [__meta_dns_name]
+        replacement: "${1}:8088"
+        target_label: instance
+
+  # Triton is absent under the ort profile; DNS SD treats NXDOMAIN as zero targets
+  # instead of scraping failures or alerts.
+  - job_name: triton
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names:
+          - triton
+        type: A
+        port: 8003
+        refresh_interval: 10s
+    relabel_configs:
+      - source_labels: [__meta_dns_name]
+        target_label: service
+      - source_labels: [__meta_dns_name]
+        replacement: "${1}:8003"
+        target_label: instance

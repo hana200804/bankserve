@@ -1,0 +1,145 @@
+# One profile at a time, both publish the API on 8088:
+#   docker compose --profile triton up -d --wait
+#   docker compose --profile ort up -d --wait
+# BANKSERVE_RELEASES holds current.json and <version>/bundle.
+# BANKSERVE_TRITON_MODELS is written by infra/triton/model_repository.py for that same version.
+name: bankserve
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-api: &api
+  <<: *hardening
+  image: bankserve-api:dev
+  build:
+    context: .
+    dockerfile: infra/images/api.Dockerfile
+  ports: ["127.0.0.1:8088:8088"]
+  volumes:
+    - ${BANKSERVE_RELEASES:-./releases}:/app/releases:ro
+  healthcheck:
+    # The image only checks liveness. Ready also covers the model version and the backend.
+    # Probe fast during startup, then every 30s so steady-state benchmarks stay quiet.
+    test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health/ready', timeout=2)"]
+    interval: 30s
+    start_period: 30s
+    start_interval: 2s
+    timeout: 3s
+    retries: 6
+
+services:
+  api-ort:
+    <<: *api
+    profiles: [ort]
+    environment:
+      BANKSERVE_BACKEND: ort
+    # Equal total budget with the triton stack (3 CPU, 1536m).
+    cpus: 3
+    mem_limit: 1536m
+
+  api-triton:
+    <<: *api
+    profiles: [triton]
+    environment:
+      BANKSERVE_BACKEND: triton
+      BANKSERVE_TRITON_ADDRESS: triton:8002
+    cpus: 2
+    mem_limit: 512m
+    depends_on:
+      triton:
+        condition: service_healthy
+
+  triton:
+    <<: *hardening
+    profiles: [triton]
+    image: bankserve-triton:26.12-cpu
+    build: infra/triton
+    pull_policy: never  # local image only, see infra/triton/Dockerfile
+    # HTTP, gRPC and Prometheus metrics. Triton refuses to share one port between them.
+    ports: ["127.0.0.1:8001:8001", "127.0.0.1:8002:8002", "127.0.0.1:8003:8003"]
+    volumes:
+      - ${BANKSERVE_TRITON_MODELS:-./artifacts/triton/off}:/models:ro
+    tmpfs: [/tmp]
+    cpus: 1
+    mem_limit: 1g
+    healthcheck:
+      # Override the image's 2s steady-state interval to match api-* during benchmarks.
+      test:
+        [
+          CMD,
+          bash,
+          -c,
+          "exec 3<>/dev/tcp/127.0.0.1/8001; printf 'GET /v2/models/bank_intent/ready HTTP/1.0\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3",
+        ]
+      interval: 30s
+      start_period: 30s
+      start_interval: 2s
+      timeout: 3s
+      retries: 5
+
+  prometheus:
+    <<: *hardening
+    profiles: [monitoring]
+    image: prom/prometheus:v3.2.1@sha256:6927e0919a144aa7616fd0137d4816816d42f6b816de3af269ab065250859a62
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/tmp/prometheus
+      - --storage.tsdb.retention.time=2h
+      - --storage.tsdb.retention.size=48MB
+      - --web.listen-address=0.0.0.0:9090
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./infra/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    tmpfs: ["/tmp:size=64m"]
+    cpus: 0.5
+    mem_limit: 256m
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9090/-/ready"]
+      interval: 15s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 3s
+      retries: 5
+
+  grafana:
+    <<: *hardening
+    profiles: [monitoring]
+    image: grafana/grafana:11.6.0@sha256:62d2b9d20a19714ebfe48d1bb405086081bc602aa053e28cf6d73c7537640dfb
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      # Keep runtime SQLite and logs in tmpfs (/tmp exists and is writable) so rootfs stays read-only.
+      GF_PATHS_DATA: /tmp
+      GF_PATHS_LOGS: /tmp
+      GF_PATHS_PLUGINS: /tmp/plugins
+      GF_PATHS_PROVISIONING: /etc/grafana/provisioning
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/bankserve.json
+      # Localhost-only anonymous viewer: no admin account or login secret in Git.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    tmpfs: ["/tmp:size=64m"]
+    cpus: 0.5
+    mem_limit: 256m
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      start_period: 20s
+      start_interval: 2s
+      timeout: 3s
+      retries: 5

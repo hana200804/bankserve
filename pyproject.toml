@@ -1,0 +1,66 @@
+[project]
+name = "bankserve"
+version = "0.1.0"
+description = "Vietnamese banking intent routing: train, optimize, serve and release on CPU"
+requires-python = "==3.12.*"
+# Serving only. Training and packaging tools live in the `train` group so the API image stays small.
+dependencies = [
+    "fastapi",
+    "numpy",
+    "onnxruntime",
+    "prometheus-client",
+    "tritonclient[grpc]",
+    "uvicorn",
+]
+
+[project.scripts]
+bankserve = "bankserve.cli:main"
+
+[dependency-groups]
+train = [
+    "alembic",
+    "duckdb",
+    "matplotlib",
+    "mlflow-skinny",
+    "onnx",
+    "onnxscript",
+    "pandas",
+    "scikit-learn",
+    "sqlalchemy",
+    "torch",
+]
+dev = ["httpx", "pytest", "ruff"]
+
+[tool.uv]
+default-groups = ["train", "dev"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bankserve"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+faulthandler_timeout = 120  # a hung test prints where it waits instead of only running into the CI limit
+markers = [
+    "real_data: needs the pinned dataset in data/raw (skipped when absent)",
+    "triton: needs a running Triton server",
+]

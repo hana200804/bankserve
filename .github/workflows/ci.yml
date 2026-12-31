@@ -1,0 +1,92 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+      - run: uv sync --frozen --only-group dev
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+      - run: uv sync --frozen
+      - run: uv run --no-sync python -m pytest -q
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --platform linux/amd64 -f infra/images/api.Dockerfile -t bankserve-api:ci .
+      - name: Print API image vulnerability findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
+        with:
+          image-ref: bankserve-api:ci
+          scan-type: image
+          scanners: vuln
+          format: table
+          exit-code: "0"
+          cache: "false"
+      - name: Block fixable critical vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
+        with:
+          image-ref: bankserve-api:ci
+          scan-type: image
+          scanners: vuln
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: "true"
+          exit-code: "1"
+          skip-setup-trivy: "true"
+          cache: "false"
+          trivyignores: .github/workflows/trivy-exceptions
+      - name: Imports work and training packages are absent
+        run: |
+          docker run --rm --network none bankserve-api:ci python -c "
+          import importlib.util
+          import bankserve.api.server, bankserve.runtime.ort_backend, bankserve.runtime.triton_backend
+          found = [m for m in ('torch', 'mlflow', 'sklearn', 'onnx', 'duckdb', 'pandas', 'pytest') if importlib.util.find_spec(m)]
+          assert not found, found
+          "
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+      - name: Smoke the serving image with a read-only synthetic release
+        env:
+          BANKSERVE_TEST_IMAGE: bankserve-api:ci
+          PYTHONUTF8: "1"
+        run: uv run --frozen python -m pytest tests/e2e/test_image.py -q
